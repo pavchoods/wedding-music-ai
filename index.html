@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wedding Music AI ✦ Song Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --plum:       #2e1523;
+    --plum-mid:   #4a2238;
+    --rose:       #8b3a52;
+    --blush:      #e8b4c0;
+    --blush-pale: #fdf0f3;
+    --gold:       #c9956c;
+    --gold-light: #f7ede3;
+    --cream:      #faf7f4;
+    --sage:       #6a8a72;
+    --sage-light: #eaf2ec;
+    --text:       #2a1a22;
+    --muted:      #8a6a75;
+    --border:     #e8d5da;
+    --white:      #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--plum);
+    padding: 48px 40px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(201,149,108,0.20) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 30%, rgba(139,58,82,0.30) 0%, transparent 55%),
+      radial-gradient(ellipse at 60% 80%, rgba(46,21,35,0.5) 0%, transparent 60%);
+  }
+  header .petal {
+    position: absolute; opacity: 0.07; font-size: 80px;
+    pointer-events: none; user-select: none;
+  }
+  header .petal:nth-child(1) { top: -10px; left: 5%; transform: rotate(-20deg); }
+  header .petal:nth-child(2) { top: 10px; right: 8%; transform: rotate(30deg); }
+  header .petal:nth-child(3) { bottom: -15px; left: 50%; transform: translateX(-50%) rotate(10deg); }
+  header .inner { position: relative; z-index: 1; }
+  header .eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 4px;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  header .eyebrow::before, header .eyebrow::after {
+    content: ''; display: block; width: 40px; height: 1px; background: var(--gold); opacity: 0.5;
+  }
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 5.5vw, 54px); font-weight: 300;
+    color: var(--white); line-height: 1.1; margin-bottom: 14px;
+    letter-spacing: -0.5px;
+  }
+  header h1 em { font-style: italic; color: var(--blush); font-weight: 400; }
+  header p {
+    font-size: 14px; color: rgba(255,255,255,0.55);
+    font-weight: 300; max-width: 520px; margin: 0 auto; line-height: 1.7;
+  }
+  .header-note {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 18px; padding: 7px 18px;
+    background: rgba(201,149,108,0.18); border: 1px solid rgba(201,149,108,0.35);
+    border-radius: 20px; font-size: 12px; color: var(--gold);
+  }
+
+  /* ── Layout ── */
+  .app { max-width: 920px; margin: 0 auto; padding: 36px 20px 80px; }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex; gap: 2px; margin-bottom: 30px;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .tab-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    padding: 11px 22px;
+    border: none; background: none; cursor: pointer;
+    color: var(--muted); border-bottom: 2.5px solid transparent;
+    margin-bottom: -1.5px; transition: all 0.2s; white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--rose); }
+  .tab-btn.active { color: var(--plum); border-bottom-color: var(--gold); font-weight: 600; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 28px 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(46,21,35,0.04);
+  }
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 600; color: var(--plum);
+    margin-bottom: 4px;
+  }
+  .card-sub { font-size: 13px; color: var(--muted); margin-bottom: 22px; font-weight: 300; }
+
+  /* ── Form controls ── */
+  label {
+    display: block; font-size: 11px; font-weight: 600;
+    letter-spacing: 1px; color: var(--rose); margin-bottom: 7px;
+    text-transform: uppercase;
+  }
+  input[type=text], input[type=password], select, textarea {
+    width: 100%; padding: 11px 15px;
+    border: 1.5px solid var(--border); border-radius: 9px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 300;
+    color: var(--text); background: var(--blush-pale);
+    transition: border-color 0.2s, background 0.2s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--rose); background: var(--white);
+    box-shadow: 0 0 0 3px rgba(139,58,82,0.07);
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+  .form-group { margin-bottom: 18px; }
+
+  /* ── Tags / Chips ── */
+  .tag-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .tag {
+    padding: 6px 15px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    border: 1.5px solid var(--border); cursor: pointer;
+    background: var(--white); color: var(--muted);
+    transition: all 0.15s; user-select: none;
+  }
+  .tag.selected { background: var(--plum); border-color: var(--plum); color: var(--white); }
+  .tag:hover:not(.selected) { border-color: var(--rose); color: var(--rose); }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 28px; border-radius: 9px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.2s; letter-spacing: 0.3px;
+  }
+  .btn-primary { background: var(--plum); color: var(--white); }
+  .btn-primary:hover { background: var(--plum-mid); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(46,21,35,0.25); }
+  .btn-primary:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-gold { background: var(--gold); color: var(--white); }
+  .btn-gold:hover { background: #b8835a; transform: translateY(-1px); }
+  .btn-gold:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+  .btn-outline { background: transparent; color: var(--plum); border: 1.5px solid var(--plum); }
+  .btn-outline:hover { background: var(--plum); color: var(--white); }
+  .btn-sage { background: var(--sage); color: var(--white); }
+  .btn-sage:hover { background: #5a7a62; }
+  .btn-sm { padding: 7px 16px; font-size: 12px; }
+  .btn-full { width: 100%; justify-content: center; padding: 14px; font-size: 14px; }
+
+  /* ── Results ── */
+  .results-area { margin-top: 24px; }
+  .results-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .results-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; color: var(--plum); font-weight: 600;
+  }
+  .results-count {
+    font-size: 12px; color: var(--muted);
+    background: var(--blush-pale); padding: 4px 12px; border-radius: 12px;
+  }
+
+  .song-list { display: flex; flex-direction: column; gap: 10px; }
+  .song-card {
+    background: var(--blush-pale);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 20px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; animation: fadeUp 0.35s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  .song-card:nth-child(1) { animation-delay: 0s; }
+  .song-card:nth-child(2) { animation-delay: 0.04s; }
+  .song-card:nth-child(3) { animation-delay: 0.08s; }
+  .song-card:nth-child(4) { animation-delay: 0.12s; }
+  .song-card:nth-child(5) { animation-delay: 0.16s; }
+  .song-card:nth-child(6) { animation-delay: 0.20s; }
+  .song-card:nth-child(7) { animation-delay: 0.24s; }
+  .song-card:nth-child(8) { animation-delay: 0.28s; }
+  .song-card:nth-child(9) { animation-delay: 0.32s; }
+  .song-card:nth-child(10){ animation-delay: 0.36s; }
+  .song-info { flex: 1; min-width: 0; }
+  .song-title { font-weight: 600; font-size: 15px; color: var(--plum); }
+  .song-artist { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .song-meta { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+  .pill {
+    font-size: 11px; padding: 3px 11px; border-radius: 12px; font-weight: 500;
+  }
+  .pill-genre  { background: var(--gold-light); color: #7a5a3a; }
+  .pill-mood   { background: var(--sage-light); color: #3a6a42; }
+  .pill-moment { background: #ede8f5; color: #4a3a6a; }
+  .pill-dur    { background: #f0f0f0; color: #666; }
+  .song-why {
+    font-size: 12px; color: var(--muted); margin-top: 9px;
+    font-style: italic; line-height: 1.6;
+    padding-left: 10px; border-left: 2px solid var(--blush);
+  }
+  .song-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  .saved-badge {
+    font-size: 11px; color: var(--sage); font-weight: 600;
+    text-align: center; padding: 4px 0;
+  }
+
+  /* ── Loading ── */
+  .loading {
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+    padding: 48px 20px; color: var(--muted);
+  }
+  .spinner-wrap { position: relative; width: 48px; height: 48px; }
+  .spinner-ring {
+    position: absolute; inset: 0;
+    border: 3px solid var(--border);
+    border-top-color: var(--rose);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  .spinner-ring:nth-child(2) {
+    inset: 8px;
+    border-color: transparent; border-top-color: var(--gold);
+    animation-duration: 1.4s; animation-direction: reverse;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading p { font-size: 14px; }
+  .loading small { font-size: 12px; opacity: 0.6; }
+
+  /* ── My List ── */
+  .my-list { display: flex; flex-direction: column; gap: 10px; }
+  .my-song {
+    display: flex; align-items: center; gap: 14px;
+    padding: 13px 18px;
+    background: var(--white); border: 1px solid var(--border); border-radius: 11px;
+    transition: border-color 0.15s;
+  }
+  .my-song:hover { border-color: var(--blush); }
+  .my-song-num {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--plum); color: var(--white);
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .my-song-info { flex: 1; min-width: 0; }
+  .my-song-title { font-size: 14px; font-weight: 500; color: var(--plum); }
+  .my-song-artist { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .my-song-moment {
+    font-size: 11px; padding: 4px 12px; border-radius: 12px;
+    background: var(--gold-light); color: #7a5a3a; font-weight: 500;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .remove-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 18px; line-height: 1;
+    padding: 4px 8px; border-radius: 6px; transition: all 0.15s; flex-shrink: 0;
+  }
+  .remove-btn:hover { background: #fee; color: #c00; }
+
+  /* ── Empty state ── */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-state .icon { font-size: 44px; margin-bottom: 16px; }
+  .empty-state p { font-size: 14px; line-height: 1.7; }
+
+  /* ── Copy box ── */
+  .copy-box {
+    background: var(--plum); border-radius: 12px; padding: 22px 24px; margin-top: 18px;
+  }
+  .copy-box p { color: rgba(255,255,255,0.65); font-size: 12px; margin-bottom: 12px; font-weight: 300; }
+  .copy-box pre {
+    color: var(--blush); font-size: 12px; font-family: 'Courier New', monospace;
+    white-space: pre-wrap; line-height: 1.8;
+    max-height: 280px; overflow-y: auto; border-radius: 6px;
+    background: rgba(0,0,0,0.2); padding: 14px;
+  }
+
+  /* ── Section divider ── */
+  .section-divider {
+    display: flex; align-items: center; gap: 14px;
+    margin: 28px 0 20px; color: var(--muted); font-size: 12px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .section-divider::before, .section-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px;
+  }
+  .stat-pill {
+    padding: 7px 16px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    background: var(--blush-pale); border: 1px solid var(--border);
+    color: var(--plum);
+  }
+  .stat-pill strong { color: var(--rose); }
+
+  /* ── Export page ── */
+  .export-steps { counter-reset: steps; }
+  .export-step {
+    display: flex; gap: 16px; margin-bottom: 20px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--plum); color: var(--white);
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .step-text { flex: 1; font-size: 14px; line-height: 1.65; color: var(--text); }
+  .step-text strong { color: var(--plum); }
+  code {
+    background: var(--blush-pale); color: var(--rose);
+    padding: 2px 7px; border-radius: 5px; font-size: 12px;
+  }
+
+  /* ── Notice ── */
+  .notice {
+    background: var(--gold-light); border: 1px solid rgba(201,149,108,0.4);
+    border-radius: 9px; padding: 13px 17px;
+    font-size: 12.5px; color: #6a4a2a; margin-bottom: 20px; line-height: 1.6;
+  }
+  .notice strong { color: #4a2a0a; }
+
+  /* ── Responsive ── */
+  @media (max-width: 620px) {
+    .row-2, .row-3 { grid-template-columns: 1fr; }
+    .tabs { overflow-x: auto; padding-bottom: 0; }
+    .tab-btn { white-space: nowrap; padding: 10px 14px; }
+    header { padding: 36px 20px 28px; }
+    .card { padding: 22px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="petal">🌸</span>
+  <span class="petal">🌹</span>
+  <span class="petal">🌷</span>
+  <div class="inner">
+    <div class="eyebrow">AI-Powered Wedding Tool</div>
+    <h1>Wedding Music<br><em>AI Assistant</em></h1>
+    <p>Personalised song suggestions powered by AI — plus real picks from top wedding websites. Build your perfect soundtrack.</p>
+    <div class="header-note">✦ Works alongside your Wedding Music Planner spreadsheet ✦</div>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('suggest')">✨ AI Suggestions</button>
+    <button class="tab-btn" onclick="switchTab('search')">🔍 Browse Wedding Lists</button>
+    <button class="tab-btn" onclick="switchTab('mylist')">💍 My Song List <span id="listCount"></span></button>
+    <button class="tab-btn" onclick="switchTab('export')">📋 Export to Planner</button>
+  </div>
+
+  <!-- ───────────────────────────────────────────────── -->
+  <!-- TAB 1: AI SUGGESTIONS -->
+  <!-- ───────────────────────────────────────────────── -->
+  <div id="tab-suggest" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">Tell us about your wedding vibe</div>
+      <div class="card-sub">The more detail you share, the more personalised your song suggestions will be</div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Wedding Style</label>
+          <select id="style">
+            <option value="">Select style…</option>
+            <option>Romantic & Classic</option>
+            <option>Modern & Chic</option>
+            <option>Rustic & Boho</option>
+            <option>Black Tie & Elegant</option>
+            <option>Fun & Festive</option>
+            <option>Vintage & Retro</option>
+            <option>Beach & Tropical</option>
+            <option>Garden & Floral</option>
+            <option>Cultural / Traditional</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Wedding Moment</label>
+          <select id="moment">
+            <option value="">All moments…</option>
+            <option>Prelude / Guest Arrival</option>
+            <option>Processional (Bridal Party)</option>
+            <option>Processional (Bride Entrance)</option>
+            <option>Signing / Unity Ceremony</option>
+            <option>Recessional (Exit)</option>
+            <option>Cocktail Hour</option>
+            <option>Grand Entrance</option>
+            <option>First Dance</option>
+            <option>Father / Daughter Dance</option>
+            <option>Mother / Son Dance</option>
+            <option>Dinner Background Music</option>
+            <option>Cake Cutting</option>
+            <option>Bouquet / Garter Toss</option>
+            <option>Dance Floor Fillers</option>
+            <option>Last Song of the Night</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Favourite Genres / Artists</label>
+          <input type="text" id="genres" placeholder="e.g. Ed Sheeran, Jazz, 80s pop, Indie folk…">
+        </div>
+        <div class="form-group">
+          <label>Songs You Already Love</label>
+          <input type="text" id="existing" placeholder="e.g. Thinking Out Loud, Can't Help Falling In Love…">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Mood & Energy (select all that apply)</label>
+        <div class="tag-grid" id="moodTags">
+          <div class="tag" onclick="toggleTag(this)">Romantic 💕</div>
+          <div class="tag" onclick="toggleTag(this)">Emotional & Tearful 😭</div>
+          <div class="tag" onclick="toggleTag(this)">Upbeat & Fun 🎉</div>
+          <div class="tag" onclick="toggleTag(this)">Elegant & Sophisticated ✨</div>
+          <div class="tag" onclick="toggleTag(this)">Nostalgic 🌙</div>
+          <div class="tag" onclick="toggleTag(this)">Danceable 💃</div>
+          <div class="tag" onclick="toggleTag(this)">Chill & Relaxed 🌿</div>
+          <div class="tag" onclick="toggleTag(this)">Epic & Grand 🎻</div>
+          <div class="tag" onclick="toggleTag(this)">Pop Anthems 🎤</div>
+          <div class="tag" onclick="toggleTag(this)">Timeless Classics 🕰️</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Anything else to know? (optional)</label>
+        <textarea id="extra" placeholder="e.g. Nothing too slow, we want the dance floor packed all night. No country music. Our guests are mostly in their 30s–50s…"></textarea>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="suggestBtn" onclick="getSuggestions()">
+        <span>✨</span> Get AI Song Suggestions
+      </button>
+    </div>
+
+    <div id="suggestResults" style="display:none;" class="results-area"></div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────── -->
+  <!-- TAB 2: BROWSE WEDDING LISTS -->
+  <!-- ───────────────────────────────────────────────── -->
+  <div id="tab-search" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Browse Real Wedding Song Lists</div>
+      <div class="card-sub">Search the web for song recommendations from top wedding planning sites — The Knot, Brides, Hitched & more</div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Wedding Moment</label>
+          <select id="searchMoment">
+            <option>Best First Dance Songs</option>
+            <option>Best Processional Songs</option>
+            <option>Best Recessional Songs</option>
+            <option>Best Cocktail Hour Songs</option>
+            <option>Best Father Daughter Dance Songs</option>
+            <option>Best Mother Son Dance Songs</option>
+            <option>Best Wedding Party Dance Songs</option>
+            <option>Best Last Dance Wedding Songs</option>
+            <option>Best Romantic Wedding Songs</option>
+            <option>Best Upbeat Wedding Songs</option>
+            <option>Best Classic Wedding Songs</option>
+            <option>Best Modern Wedding Songs 2024 2025</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Filter by Genre (optional)</label>
+          <select id="searchGenre">
+            <option value="">Any genre</option>
+            <option>Pop</option>
+            <option>R&amp;B / Soul</option>
+            <option>Country</option>
+            <option>Jazz / Swing</option>
+            <option>Classical / Instrumental</option>
+            <option>Rock / Indie</option>
+            <option>80s / 90s</option>
+            <option>Disney / Movie Songs</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-gold btn-full" id="searchBtn" onclick="searchWeddingSongs()">
+        <span>🔍</span> Search Wedding Sites
+      </button>
+
+      <div class="notice" style="margin-top: 18px; margin-bottom: 0;">
+        <strong>How this works:</strong> AI searches popular wedding websites and curates the most recommended songs for your chosen moment — so you get real-world inspiration from thousands of real couples.
+      </div>
+    </div>
+
+    <div id="searchResults" style="display:none;" class="results-area"></div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────── -->
+  <!-- TAB 3: MY SONG LIST -->
+  <!-- ───────────────────────────────────────────────── -->
+  <div id="tab-mylist" class="tab-panel">
+    <div class="card">
+      <div class="card-title">💍 My Saved Songs</div>
+      <div class="card-sub">Songs you've saved from AI suggestions or web searches</div>
+      <div id="myListStats" style="display:none;" class="stats-bar"></div>
+      <div id="myListContent">
+        <div class="empty-state">
+          <div class="icon">🎵</div>
+          <p>No songs saved yet.<br>Get AI suggestions or search wedding lists, then tap <strong>+ Save</strong> on any song.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────── -->
+  <!-- TAB 4: EXPORT TO PLANNER -->
+  <!-- ───────────────────────────────────────────────── -->
+  <div id="tab-export" class="tab-panel">
+    <div class="card">
+      <div class="card-title">📋 Export to Your Excel Planner</div>
+      <div class="card-sub">Copy your saved songs and paste them directly into your Wedding Music Planner spreadsheet</div>
+      <div id="exportContent">
+        <div class="empty-state">
+          <div class="icon">📋</div>
+          <p>Save some songs first from the AI Suggestions or Browse tabs,<br>then come back here to export.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">How to use with your Planner</div>
+      <div class="export-steps">
+        <div class="export-step">
+          <div class="step-num">1</div>
+          <div class="step-text">Save songs you love using the <strong>+ Save</strong> button on any song card.</div>
+        </div>
+        <div class="export-step">
+          <div class="step-num">2</div>
+          <div class="step-text">Come to this tab and click <strong>Copy for Excel</strong> to copy all your songs as tab-separated data.</div>
+        </div>
+        <div class="export-step">
+          <div class="step-num">3</div>
+          <div class="step-text">Open your <strong>Wedding Music Planner.xlsx</strong> and go to the <code>🎼 Song Master List</code> tab.</div>
+        </div>
+        <div class="export-step">
+          <div class="step-num">4</div>
+          <div class="step-text">Click on cell <code>B5</code> (the first empty song title row) and paste with <strong>Ctrl+V</strong> (Windows) or <strong>Cmd+V</strong> (Mac).</div>
+        </div>
+        <div class="export-step">
+          <div class="step-num">5</div>
+          <div class="step-text">Your songs will populate across all columns. Then assign them to the right <strong>Wedding Moment</strong> tabs!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.app -->
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let mySongs = [];
+
+// ── Tab switching ──────────────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', ['suggest','search','mylist','export'][i] === id);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (id === 'mylist') renderMyList();
+  if (id === 'export') renderExport();
+}
+
+// ── Tag toggle ─────────────────────────────────────────────────────────────
+function toggleTag(el) { el.classList.toggle('selected'); }
+
+// ── Claude API call ────────────────────────────────────────────────────────
+async function callClaude(system, userMsg, useWebSearch) {
+  const body = {
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 1000,
+    system,
+    messages: [{ role: 'user', content: userMsg }]
+  };
+  if (useWebSearch) {
+    body.tools = [{ type: 'web_search_20250305', name: 'web_search' }];
+  }
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API error ${res.status}`);
+  }
+  const data = await res.json();
+  return data.content.map(b => b.type === 'text' ? b.text : '').filter(Boolean).join('\n');
+}
+
+function parseJSON(text) {
+  const match = text.match(/\[[\s\S]*\]/);
+  if (!match) throw new Error('Could not parse song list. Please try again.');
+  return JSON.parse(match[0]);
+}
+
+// ── AI Suggestions ─────────────────────────────────────────────────────────
+async function getSuggestions() {
+  const style    = document.getElementById('style').value;
+  const moment   = document.getElementById('moment').value;
+  const genres   = document.getElementById('genres').value;
+  const existing = document.getElementById('existing').value;
+  const extra    = document.getElementById('extra').value;
+  const moods    = [...document.querySelectorAll('#moodTags .tag.selected')].map(t => t.textContent).join(', ');
+
+  const btn = document.getElementById('suggestBtn');
+  btn.disabled = true; btn.innerHTML = '<span>⏳</span> Finding perfect songs…';
+
+  const el = document.getElementById('suggestResults');
+  el.style.display = 'block';
+  el.innerHTML = loadingHTML('Finding your perfect songs…', 'This usually takes 10–15 seconds');
+
+  const system = `You are an expert wedding music consultant with deep knowledge of songs across all genres and eras. Return ONLY a valid JSON array, no markdown, no preamble, no code fences. Each object must have exactly these keys: title, artist, genre, mood, moment, duration, why. The "why" should be 1 sentence explaining why this song is perfect for this couple. Return exactly 8 songs.`;
+
+  const user = `Suggest 8 perfect wedding songs for:
+- Wedding style: ${style || 'not specified'}
+- Wedding moment: ${moment || 'general wedding — any moment'}
+- Mood & energy: ${moods || 'romantic'}
+- Favourite genres/artists: ${genres || 'open to anything'}
+- Songs they already love: ${existing || 'none mentioned'}
+- Extra notes: ${extra || 'none'}
+
+Mix classics and modern hits. Vary the energy. Make each song feel truly special for a wedding.
+Return a JSON array of exactly 8 song objects.`;
+
+  try {
+    const text = await callClaude(system, user, false);
+    const songs = parseJSON(text);
+    renderSongResults(songs, el, `✨ AI Suggestions${moment ? ' — ' + moment : ''}`, true);
+  } catch(e) {
+    el.innerHTML = errorHTML(e.message);
+  }
+  btn.disabled = false; btn.innerHTML = '<span>✨</span> Get AI Song Suggestions';
+}
+
+// ── Web Search ─────────────────────────────────────────────────────────────
+async function searchWeddingSongs() {
+  const searchMoment = document.getElementById('searchMoment').value;
+  const genre = document.getElementById('searchGenre').value;
+
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = true; btn.innerHTML = '<span>⏳</span> Searching wedding sites…';
+
+  const el = document.getElementById('searchResults');
+  el.style.display = 'block';
+  el.innerHTML = loadingHTML('Searching The Knot, Brides & more…', 'Pulling real recommendations from wedding sites');
+
+  const system = `You are a wedding music expert. Use web search to find current song recommendations from popular wedding websites like The Knot, Brides, Hitched, Vogue Weddings, Martha Stewart Weddings, or Cosmopolitan. Return ONLY a valid JSON array (no markdown, no code fences, no preamble). Each object must have exactly: title, artist, genre, mood, moment, duration (estimate as "X:XX" if unknown), why (1 sentence about why it's popular for weddings, mentioning if it's highly recommended).`;
+
+  const user = `Search for: "${searchMoment}"${genre && genre !== '' ? ` — ${genre} genre only` : ''}.
+Look at popular wedding websites. Find what real couples and wedding experts actually recommend.
+Return a JSON array of 10 top recommended songs from these sources, including a mix of timeless classics and current popular choices.`;
+
+  try {
+    const text = await callClaude(system, user, true);
+    const songs = parseJSON(text);
+    renderSongResults(songs, el, `🔍 Top Picks — ${searchMoment}`, true);
+  } catch(e) {
+    el.innerHTML = errorHTML(e.message);
+  }
+  btn.disabled = false; btn.innerHTML = '<span>🔍</span> Search Wedding Sites';
+}
+
+// ── Render song cards ──────────────────────────────────────────────────────
+function renderSongResults(songs, container, title, showSaveAll) {
+  const html = `
+    <div class="results-header">
+      <div class="results-label">${title}</div>
+      <span class="results-count">${songs.length} songs</span>
+    </div>
+    ${showSaveAll ? `<div style="margin-bottom:14px;"><button class="btn btn-sage btn-sm" onclick="saveAll(${JSON.stringify(songs).replace(/"/g,'&quot;')})">💾 Save All to My List</button></div>` : ''}
+    <div class="song-list">
+      ${songs.map((s, i) => `
+        <div class="song-card" id="card-${slugify(s.title+s.artist)}">
+          <div class="song-info">
+            <div class="song-title">${escHtml(s.title)}</div>
+            <div class="song-artist">${escHtml(s.artist)}</div>
+            <div class="song-meta">
+              ${s.genre   ? `<span class="pill pill-genre">${escHtml(s.genre)}</span>` : ''}
+              ${s.mood    ? `<span class="pill pill-mood">${escHtml(s.mood)}</span>`   : ''}
+              ${s.moment  ? `<span class="pill pill-moment">${escHtml(s.moment)}</span>` : ''}
+              ${s.duration? `<span class="pill pill-dur">${escHtml(s.duration)}</span>`  : ''}
+            </div>
+            ${s.why ? `<div class="song-why">${escHtml(s.why)}</div>` : ''}
+          </div>
+          <div class="song-actions">
+            <button class="btn btn-primary btn-sm" id="savebtn-${slugify(s.title+s.artist)}" onclick='saveSong(${JSON.stringify(s).replace(/'/g,"&#39;")})'>+ Save</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  container.innerHTML = html;
+  // Restore saved badges
+  mySongs.forEach(s => markSaved(s.title, s.artist));
+}
+
+// ── Save / remove songs ────────────────────────────────────────────────────
+function saveSong(song) {
+  if (mySongs.find(s => s.title === song.title && s.artist === song.artist)) return;
+  mySongs.push(song);
+  markSaved(song.title, song.artist);
+  updateListCount();
+}
+
+function markSaved(title, artist) {
+  const btn = document.getElementById('savebtn-' + slugify(title + artist));
+  if (btn) {
+    btn.textContent = '✓ Saved';
+    btn.disabled = true;
+    btn.style.background = '#6a8a72';
+  }
+}
+
+function saveAll(songs) {
+  let added = 0;
+  songs.forEach(s => {
+    if (!mySongs.find(x => x.title === s.title && x.artist === s.artist)) {
+      mySongs.push(s); added++;
+      markSaved(s.title, s.artist);
+    }
+  });
+  updateListCount();
+  if (added) {
+    const msg = document.createElement('div');
+    msg.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#2e1523;color:#e8b4c0;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;z-index:999;animation:fadeUp 0.3s ease';
+    msg.textContent = `✓ ${added} songs added to your list`;
+    document.body.appendChild(msg);
+    setTimeout(() => msg.remove(), 3000);
+  }
+}
+
+function removeSong(i) {
+  mySongs.splice(i, 1);
+  renderMyList();
+  renderExport();
+  updateListCount();
+}
+
+function updateListCount() {
+  const el = document.getElementById('listCount');
+  el.textContent = mySongs.length ? `(${mySongs.length})` : '';
+}
+
+// ── My List ────────────────────────────────────────────────────────────────
+function renderMyList() {
+  const el = document.getElementById('myListContent');
+  const statsEl = document.getElementById('myListStats');
+
+  if (!mySongs.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">🎵</div><p>No songs saved yet.<br>Get AI suggestions or search wedding lists, then tap <strong>+ Save</strong>.</p></div>`;
+    statsEl.style.display = 'none';
+    return;
+  }
+
+  // Build stats
+  const moments = {};
+  mySongs.forEach(s => { if (s.moment) moments[s.moment] = (moments[s.moment]||0) + 1; });
+  const topMoments = Object.entries(moments).sort((a,b) => b[1]-a[1]).slice(0,3);
+  statsEl.style.display = 'flex';
+  statsEl.innerHTML = `
+    <div class="stat-pill"><strong>${mySongs.length}</strong> songs saved</div>
+    ${topMoments.map(([m,n]) => `<div class="stat-pill">${m}: <strong>${n}</strong></div>`).join('')}
+  `;
+
+  el.innerHTML = `
+    <div class="my-list">
+      ${mySongs.map((s,i) => `
+        <div class="my-song">
+          <div class="my-song-num">${i+1}</div>
+          <div class="my-song-info">
+            <div class="my-song-title">${escHtml(s.title)}</div>
+            <div class="my-song-artist">${escHtml(s.artist)}${s.duration ? ` · ${s.duration}` : ''}</div>
+          </div>
+          ${s.moment ? `<span class="my-song-moment">${escHtml(s.moment)}</span>` : ''}
+          <button class="remove-btn" onclick="removeSong(${i})" title="Remove">✕</button>
+        </div>
+      `).join('')}
+    </div>
+    <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" onclick="switchTab('export')">📋 Export to Planner</button>
+      <button class="btn btn-sm" style="background:#fee;color:#c00;border:none;" onclick="if(confirm('Clear all saved songs?')){mySongs=[];renderMyList();renderExport();updateListCount();}">🗑 Clear All</button>
+    </div>
+  `;
+}
+
+// ── Export ─────────────────────────────────────────────────────────────────
+function renderExport() {
+  const el = document.getElementById('exportContent');
+  if (!mySongs.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>Save some songs first, then come back here to export them.</p></div>`;
+    return;
+  }
+
+  const rows = mySongs.map(s =>
+    [s.title, s.artist, s.genre||'', s.mood||'', s.moment||'', s.duration||''].join('\t')
+  ).join('\n');
+
+  const preview = mySongs.map((s,i) =>
+    `${String(i+1).padStart(2,'0')}. ${s.title} — ${s.artist}${s.moment ? '  [' + s.moment + ']' : ''}`
+  ).join('\n');
+
+  window._tsvData = rows;
+
+  el.innerHTML = `
+    <p style="font-size:13px; color:var(--muted); margin-bottom:20px; line-height:1.8;">
+      You have <strong style="color:var(--plum)">${mySongs.length} songs</strong> ready to export. Click the button below to copy all songs, then paste them into the <code>🎼 Song Master List</code> tab of your planner starting from cell <code>B5</code>.
+    </p>
+    <button class="btn btn-primary" onclick="copyTSV()" style="margin-bottom:20px;">
+      📋 Copy All Songs for Excel
+    </button>
+    <div class="copy-box">
+      <p>Tab-separated — paste directly into Excel (Song Title | Artist | Genre | Mood | Moment | Duration)</p>
+      <pre id="tsvPreview">${escHtml(rows)}</pre>
+    </div>
+    <div class="section-divider">Your Song List Preview</div>
+    <pre style="font-size:13px; color:var(--muted); line-height:2; padding:16px; background:var(--blush-pale); border-radius:10px; white-space:pre-wrap;">${escHtml(preview)}</pre>
+  `;
+}
+
+function copyTSV() {
+  navigator.clipboard.writeText(window._tsvData || '').then(() => {
+    showToast('✓ Copied! Open Excel → Song Master List → click B5 → Paste (Ctrl+V / Cmd+V)');
+  }).catch(() => {
+    showToast('Please manually select and copy the text from the box above');
+  });
+}
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function slugify(str) {
+  return String(str).toLowerCase().replace(/[^a-z0-9]/g,'-').replace(/-+/g,'-').slice(0,30);
+}
+
+function loadingHTML(msg, sub) {
+  return `<div class="loading">
+    <div class="spinner-wrap"><div class="spinner-ring"></div><div class="spinner-ring"></div></div>
+    <p>${msg}</p><small>${sub}</small>
+  </div>`;
+}
+
+function errorHTML(msg) {
+  return `<div class="card" style="border-color:#fcc;background:#fff5f5;">
+    <div style="color:#c00;font-weight:600;margin-bottom:8px;">Something went wrong</div>
+    <div style="font-size:13px;color:#c00;">${escHtml(msg)}</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:10px;">Please try again. If the problem persists, check your internet connection.</div>
+  </div>`;
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:var(--plum);color:var(--blush);padding:13px 22px;border-radius:11px;font-size:13px;font-weight:500;z-index:9999;max-width:360px;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,0.25);animation:fadeUp 0.3s ease';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 5000);
+}
+
+// Init
+updateListCount();
+</script>
+</body>
+</html>
